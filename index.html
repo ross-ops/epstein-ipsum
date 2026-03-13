@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epstein Ipsum</title>
+<!--
+  Epstein Ipsum | A satirical lorem ipsum generator
+  No external libraries used. Pure vanilla JS/CSS/HTML.
+  No licenses required.
+  Public Domain / Unlicense - do whatever you want with this.
+-->
+<style>
+  :root {
+    --black: #0a0a0a;
+    --red: #c0392b;
+    --redacted: #111;
+    --paper: #f5f0e8;
+    --ink: #1a1a1a;
+    --stamp: #8b0000;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--paper);
+    font-family: 'Courier New', Courier, monospace;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    border-bottom: 2px solid var(--red);
+    padding-bottom: 1.5rem;
+  }
+
+  header h1 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    letter-spacing: 0.15em;
+    color: var(--paper);
+    text-transform: uppercase;
+  }
+
+  header h1 span {
+    color: var(--red);
+  }
+
+  .stamp {
+    display: inline-block;
+    border: 3px solid var(--stamp);
+    color: var(--stamp);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    padding: 0.2em 0.7em;
+    transform: rotate(-4deg);
+    margin-top: 0.5rem;
+    font-weight: bold;
+    opacity: 0.85;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .controls label {
+    font-size: 0.8rem;
+    color: #aaa;
+    letter-spacing: 0.08em;
+  }
+
+  .controls select,
+  .controls input[type=range] {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: var(--paper);
+    padding: 0.3rem 0.5rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.6rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn:hover { background: #922b21; }
+
+  .btn-copy {
+    background: #1a1a1a;
+    border: 1px solid #444;
+    color: #ccc;
+    font-size: 0.75rem;
+    padding: 0.4rem 1rem;
+  }
+
+  .btn-copy:hover { background: #2a2a2a; }
+
+  #output-area {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .paragraph {
+    background: #111;
+    border-left: 3px solid var(--red);
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.2rem;
+    line-height: 1.9;
+    font-size: 0.95rem;
+    color: var(--paper);
+    word-spacing: 0.1em;
+  }
+
+  .redacted {
+    background: var(--paper);
+    color: var(--paper);
+    display: inline-block;
+    /* Unicode block fill for redacted look */
+    font-size: 1em;
+    letter-spacing: 0;
+    user-select: none;
+    border-radius: 1px;
+  }
+
+  .copy-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 3rem;
+    color: #444;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Epstein <span>Ipsum</span></h1>
+  <div class="stamp">CLASSIFIED</div>
+  <p class="subtitle">Satirical placeholder text. All content is fictional parody.</p>
+</header>
+
+<div class="controls">
+  <label>Paragraphs:
+    <select id="numParas">
+      <option value="1">1</option>
+      <option value="3" selected>3</option>
+      <option value="5">5</option>
+      <option value="10">10</option>
+    </select>
+  </label>
+  <button class="btn" onclick="generate()">Generate</button>
+  <button class="btn btn-copy" onclick="copyAll()">Copy All Text</button>
+</div>
+
+<div id="output-area"></div>
+
+<footer>
+  <p>Satirical parody generator &mdash; No external libraries &mdash; Pure vanilla JS &mdash; Public Domain</p>
+  <p style="margin-top:0.4rem">Names used satirically for comedic purposes. Not statements of fact.</p>
+</footer>
+
+<script>
+// ---------------------------------------------------------------------------
+// Word pools
+// ---------------------------------------------------------------------------
+const EPSTEIN = [
+  "island","flight","logs","manifest","client","associate","network",
+  "trafficking","underage","settlement","deposition","witness","testimony",
+  "immunity","plea","deal","prosecutor","FBI","investigation","sealed","court",
+  "complaint","victim","abuse","connection","contact","visit","Little Saint James",
+  "Ghislaine","Maxwell","recruiter","financier","hedge fund","philanthropy",
+  "socialite","elite","powerful","influential","blackmail","kompromat",
+  "surveillance","cameras","hidden","rooms","massage","recruit","model",
+  "science","donation","Harvard","MIT","donations","relationship","friend",
+  "acquaintance","alleged","reportedly","documents","files","unsealed",
+  "redacted","classified","subpoena","grand jury","deposition","sworn",
+  "affidavit","lawyer","attorney","privilege","confidential","source","leak"
+];
+
+// Over 50% of visible words skew Trump
+const TRUMP = [
+  "Trump","Donald","Mar-a-Lago","beautiful","tremendous","bigly","deal",
+  "believe me","very very","fake","MAGA","yuuuge","winner","loser","stable",
+  "genius","perfect","call","witch hunt","hoax","dishonest","incredible",
+  "tremendous","great","best","classy","tower","gold","penthouse","president",
+  "campaign","golf","caddie","lawyer","Cohen","Giuliani","Barr","acquitted",
+  "executive","order","Truth Social","Melania","Ivanka","Jared","endorsement",
+  "rally","crowd","crowd size","historic","unprecedented","perfect","beautiful",
+  "nobody knew","Article Two","declassified","by thought","boxes","documents",
+  "classified","toilet","shredded","pardon","immunity","absolute","bubba","daughter", "hot"
+];
+
+// Other named associates (satirical, used sparingly)
+const NAMES = [
+  "Prince Andrew","Bill Clinton","Alan Dershowitz","Les Wexner",
+  "Kevin Spacey","David Copperfield","Larry Summers","Elon Musk",
+  "Bill Gates","Jean-Luc Brunel","Peter Thiel","Leon Black"
+];
+
+// Connective tissue words
+const FILLER = [
+  "the","and","of","in","with","to","a","an","was","were","had","has",
+  "reportedly","allegedly","according to","sources say","it is claimed",
+  "records show","documents reveal","testimony confirms","witnesses allege",
+  "prosecutors noted","defence argued","court heard"
+];
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function redactWord(word) {
+  // Replace word with full-block unicode chars of same visual width
+  const len = Math.max(3, word.length);
+  const blocks = '\u2588'.repeat(len);
+  return `<span class="redacted" aria-label="redacted">${blocks}</span>`;
+}
+
+function buildWord() {
+  // Decide which pool to pull from for visible words
+  // >50% Trump, rest split between Epstein terms and names
+  const r = Math.random();
+  if (r < 0.55) return pick(TRUMP);
+  if (r < 0.80) return pick(EPSTEIN);
+  if (r < 0.88) return pick(NAMES);
+  return pick(FILLER);
+}
+
+function buildSentence(wordCount) {
+  const tokens = [];
+  for (let i = 0; i < wordCount; i++) {
+    const word = buildWord();
+    // ~50% chance of redaction per word token
+    if (Math.random() < 0.50) {
+      tokens.push(redactWord(word));
+    } else {
+      tokens.push(word);
+    }
+  }
+  // Capitalise first token if it's not already redacted HTML
+  if (tokens[0] && !tokens[0].startsWith('<')) {
+    tokens[0] = tokens[0].charAt(0).toUpperCase() + tokens[0].slice(1);
+  }
+  return tokens.join(' ') + '.';
+}
+
+function buildParagraph() {
+  const sentenceCount = 4 + Math.floor(Math.random() * 4); // 4-7 sentences
+  const sentences = [];
+  for (let s = 0; s < sentenceCount; s++) {
+    const wordCount = 8 + Math.floor(Math.random() * 10); // 8-17 words
+    sentences.push(buildSentence(wordCount));
+  }
+  return sentences.join(' ');
+}
+
+// ---------------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------------
+function generate() {
+  const n = parseInt(document.getElementById('numParas').value, 10);
+  const area = document.getElementById('output-area');
+  area.innerHTML = '';
+
+  for (let i = 0; i < n; i++) {
+    const div = document.createElement('div');
+    div.className = 'paragraph';
+    div.innerHTML = buildParagraph();
+    area.appendChild(div);
+  }
+}
+
+function copyAll() {
+  const paras = document.querySelectorAll('.paragraph');
+  if (!paras.length) return;
+  const texts = Array.from(paras).map(p => p.innerText);
+  navigator.clipboard.writeText(texts.join('\n\n'))
+    .then(() => alert('Copied to clipboard (redacted text included as block chars).'))
+    .catch(() => alert('Copy failed - try selecting manually.'));
+}
+
+// Auto-generate on load
+generate();
+</script>
+</body>
+</html>
